@@ -10,9 +10,12 @@ import (
 	"github.com/gocolly/colly/v2"
 )
 
-const (
-	FonTeDinamicoURL = "https://www.fondofonte.it/gestione-finanziaria/i-valori-quota-dei-comparti/comparto-dinamico/"
-)
+const baseURL = "https://www.fondofonte.it/gestione-finanziaria/i-valori-quota-dei-comparti/"
+
+var comparti = map[string]string{
+	"FP-FonTe-Crescita": "comparto-crescita/",
+	"FP-FonTe-Dinamico": "comparto-dinamico/",
+}
 
 type Fonte struct {
 	name string
@@ -35,6 +38,11 @@ func (e *Fonte) ISIN() string {
 }
 
 func (f *Fonte) LoadQuotes() ([]security.Quote, error) {
+	comparto, ok := comparti[f.isin]
+	if !ok {
+		return nil, fmt.Errorf("unknown Fon.Te. comparto: %s", f.isin)
+	}
+
 	c := colly.NewCollector()
 
 	type yearContent struct {
@@ -71,7 +79,9 @@ func (f *Fonte) LoadQuotes() ([]security.Quote, error) {
 		})
 	})
 
-	c.Visit(FonTeDinamicoURL)
+	if err := c.Visit(baseURL + comparto); err != nil {
+		return nil, fmt.Errorf("visiting %s: %w", baseURL+comparto, err)
+	}
 
 	reverse(years)
 

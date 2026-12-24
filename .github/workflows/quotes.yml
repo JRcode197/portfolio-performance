@@ -1,6 +1,13 @@
 name: Get quotes
 
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - "main.go"
+      - "securities.csv"
+      - "pkg/security/loaders/**"
+      - ".github/workflows/quotes.yml"
   workflow_dispatch:
   schedule:
     - cron: "0 4 * * *"
@@ -19,12 +26,53 @@ jobs:
       - name: Build
         run: go build -o portfolio-performance .
 
-      - name: Run quotes getter
+      - name: Run quotes getter and validate pension-fund JSON
         run: |
-          ./portfolio-performance
-          
-          if [ -z $(git status --porcelain) ];
-          then
+          set -euo pipefail
+          output="$(./portfolio-performance 2>&1)"
+          printf '%s\n' "$output"
+
+          for isin in \
+            FP-FonTe-Dinamico \
+            FP-FonTe-Crescita \
+            FP-Cometa-Crescita \
+            FP-Cometa-Dinamico \
+            FP-Cometa-Reddito
+          do
+            if ! grep -F "[$isin] quotes loaded in " <<< "$output" >/dev/null; then
+              echo "::error::Loader did not complete successfully for $isin"
+              exit 1
+            fi
+
+            python3 - "out/json/$isin.json" <<'PY'
+          import json
+          import sys
+
+          path = sys.argv[1]
+          with open(path, encoding="utf-8") as source:
+              quotes = json.load(source)
+
+          if not isinstance(quotes, list) or not quotes:
+              raise SystemExit(f"{path}: expected a non-empty JSON array")
+
+          for index, quote in enumerate(quotes):
+              if (
+                  not isinstance(quote, dict)
+                  or not isinstance(quote.get("date"), str)
+                  or not isinstance(quote.get("close"), (int, float))
+                  or quote["close"] <= 0
+              ):
+                  raise SystemExit(f"{path}: invalid quote at index {index}")
+
+          dates = [quote["date"] for quote in quotes]
+          if dates != sorted(dates):
+              raise SystemExit(f"{path}: quotes are not in chronological order")
+
+          print(f"Validated {len(quotes)} quotes in {path} (latest: {dates[-1]})")
+          PY
+          done
+
+          if [ -z "$(git status --porcelain)" ]; then
               echo "no changes to commit"
               exit 0
           fi

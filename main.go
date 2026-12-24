@@ -12,6 +12,7 @@ import (
 	"github.com/charmbracelet/log"
 	"github.com/enrichman/portfolio-perfomance/pkg/security"
 	"github.com/enrichman/portfolio-perfomance/pkg/security/loaders/borsaitaliana"
+	"github.com/enrichman/portfolio-perfomance/pkg/security/loaders/cometa"
 	"github.com/enrichman/portfolio-perfomance/pkg/security/loaders/fondidoc"
 	"github.com/enrichman/portfolio-perfomance/pkg/security/loaders/fonte"
 	"github.com/enrichman/portfolio-perfomance/pkg/security/loaders/priamo"
@@ -180,6 +181,8 @@ func loadSecuritiesFromCSV(path string) error {
 			quoteLoader = borsaitaliana.New(name, isin)
 		case "raiffeisench":
 			quoteLoader = raiffeisench.New(name, isin)
+		case "cometa":
+			quoteLoader = cometa.New(name, isin)
 		case "fonte":
 			quoteLoader = fonte.New(name, isin)
 		case "priamo":

@@ -146,8 +146,15 @@
 # Fondi pensione
 ###################
 
+# Cometa
+# Cometa officially calls its most dynamic compartment "Crescita"; "Dinamico" is kept as a compatibility alias.
+"FP-Cometa-Crescita","Fondo Pensione Cometa - Comparto Crescita","cometa"
+"FP-Cometa-Dinamico","Fondo Pensione Cometa - Comparto Dinamico","cometa"
+"FP-Cometa-Reddito","Fondo Pensione Cometa - Comparto Reddito","cometa"
+
 # Fon.Te.
 
+"FP-FonTe-Crescita","Fondo Pensione Fon.Te. - Comparto Crescita","fonte"
 "FP-FonTe-Dinamico","Fondo Pensione Fon.Te. - Comparto Dinamico","fonte"
 
 # Priamo
