@@ -64,10 +64,10 @@ func (f *Fonte) LoadQuotes() ([]security.Quote, error) {
 				textValue := strings.TrimSpace(e.Text)
 
 				if spanIndex > 1 {
-					if spanIndex%2 == 0 {
+					if convertMonth(textValue) != 0 {
 						year.months = append(year.months, textValue)
-					} else {
-						year.values = append(year.values, textValue)
+					} else if value, err := strconv.ParseFloat(strings.ReplaceAll(textValue, ",", "."), 32); err == nil {
+						year.values = append(year.values, strconv.FormatFloat(value, 'f', -1, 32))
 					}
 				}
 			})
@@ -145,5 +145,5 @@ func convertMonth(month string) time.Month {
 	case "Dicembre":
 		return time.December
 	}
-	return time.January
+	return 0
 }
