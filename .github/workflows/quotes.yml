@@ -29,8 +29,16 @@ jobs:
       - name: Run quotes getter and validate pension-fund JSON
         run: |
           set -euo pipefail
-          output="$(./portfolio-performance 2>&1)"
-          printf '%s\n' "$output"
+          set +e
+          LOG_LEVEL=debug ./portfolio-performance > /tmp/quotes-output.log 2>&1
+          app_status=$?
+          set -e
+          cat /tmp/quotes-output.log
+          if [ "$app_status" -ne 0 ]; then
+              echo "::error::portfolio-performance exited with status $app_status"
+              exit "$app_status"
+          fi
+          output="$(cat /tmp/quotes-output.log)"
 
           for isin in \
             FP-FonTe-Dinamico \
